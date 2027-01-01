@@ -197,6 +197,87 @@
   .field[aria-invalid="true"] {
     border-color: #a3260f;
   }
+  /* Поля заказа — нашивки: строчка по краю, низ скруглён, как у сумки на логотипе. */
+  .field-box,
+  .tag-option {
+    border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--ink));
+    background: #fff;
+    outline: 1.5px dashed color-mix(in srgb, var(--accent) 38%, transparent);
+    outline-offset: -7px;
+    transition:
+      border-color 0.25s,
+      outline-color 0.25s,
+      background-color 0.25s,
+      box-shadow 0.25s,
+      transform 0.35s var(--ease);
+  }
+  .field-box {
+    display: block;
+    min-height: 62px;
+    margin-top: 0.5rem;
+    padding: 1rem 1.4rem;
+    border-radius: 10px 10px 26px 26px;
+  }
+  .field-box::placeholder {
+    color: var(--ink-soft);
+    opacity: 0.85;
+  }
+  .field-box:hover,
+  .tag-option:hover {
+    outline-color: var(--accent);
+  }
+  .field-box:focus {
+    border-color: var(--accent);
+    outline: 1.5px dashed var(--accent);
+    outline-offset: -7px;
+    box-shadow: 0 0 0 4px var(--sky);
+  }
+  .field-box[aria-invalid="true"] {
+    border-color: #a3260f;
+    background: #fff3f0;
+    outline-color: #a3260f;
+  }
+  /* Способ получения — бирка: кружок выбора стоит на месте отверстия под нитку. */
+  .tag-option {
+    display: flex;
+    min-height: 60px;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 0.6rem;
+    padding: 0.7rem 1.4rem 0.7rem 1.25rem;
+    border-radius: 32px 12px 12px 32px;
+    cursor: pointer;
+  }
+  .tag-option input {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    appearance: none;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--paper);
+    cursor: pointer;
+  }
+  .tag-option:has(:checked) {
+    border-color: var(--accent);
+    background: var(--accent);
+    outline-color: color-mix(in srgb, var(--paper) 65%, transparent);
+    color: var(--paper);
+    font-weight: 700;
+    transform: translateX(8px);
+  }
+  .tag-option input:checked {
+    border: 6px solid var(--paper);
+    background: var(--accent);
+  }
+  .tag-option:has(:focus-visible) {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 6px var(--accent);
+  }
+  .tag-option input:focus-visible {
+    outline: none;
+  }
 }
 
 /* Появление строк и «шторка» для фото. Управляет классом is-in компонент Reveal. */

@@ -7,7 +7,7 @@ export interface OrderForm {
   name: string;
   phone: string;
   city: string;
-  delivery: "pickup" | "shipping";
+  delivery: "pickup" | "courier" | "shipping";
   comment: string;
 }
 
@@ -17,7 +17,7 @@ export function orderText(items: CartItem[], form: OrderForm): string {
     (l, i) =>
       `${i + 1}. ${l.bag.name} (${l.color}), ${l.qty} ${m.pcs}, ${formatPrice(l.sum)}`,
   );
-  const city = form.delivery === "pickup" ? brand.city : form.city.trim();
+  const city = form.delivery === "shipping" ? form.city.trim() : brand.city;
   return [
     m.hello,
     ...lines,

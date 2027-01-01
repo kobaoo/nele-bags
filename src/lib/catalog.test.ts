@@ -94,4 +94,12 @@ describe("заказ", () => {
       "https://wa.me/77000000000?text=a%20%D0%B1%0A",
     );
   });
+
+  it("доставка по Астане и в другой город", () => {
+    const form = { name: "А", phone: "", city: " Алматы ", comment: "" };
+    const astana = orderText([], { ...form, delivery: "courier" });
+    expect(astana).toContain("Получение: Доставка по Астане\nГород: Астана");
+    const other = orderText([], { ...form, delivery: "shipping" });
+    expect(other).toContain("Город: Алматы");
+  });
 });

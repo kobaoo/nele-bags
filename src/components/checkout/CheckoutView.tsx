@@ -35,9 +35,13 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm">
+      <label htmlFor={id} className="block font-bold">
         {label}{" "}
-        {hint && <span className="text-ink-soft">({hint.toLowerCase()})</span>}
+        {hint && (
+          <span className="font-normal text-ink-soft">
+            ({hint.toLowerCase()})
+          </span>
+        )}
       </label>
       {children}
       {error && (
@@ -133,8 +137,9 @@ export function CheckoutView() {
           <Field id="name" label={t.name} error={errors.name}>
             <input
               id="name"
-              className="field"
+              className="field field-box"
               autoComplete="name"
+              placeholder={t.namePlaceholder}
               value={form.name}
               onChange={(e) => change({ name: e.target.value })}
               {...aria("name")}
@@ -143,7 +148,7 @@ export function CheckoutView() {
           <Field id="phone" label={t.phone} error={errors.phone}>
             <input
               id="phone"
-              className="field"
+              className="field field-box"
               type="tel"
               autoComplete="tel"
               placeholder="+7 (___) ___-__-__"
@@ -155,16 +160,12 @@ export function CheckoutView() {
             />
           </Field>
           <fieldset>
-            <legend className="mb-2 text-sm">{t.delivery}</legend>
-            {(["pickup", "shipping"] as const).map((d) => (
-              <label
-                key={d}
-                className="flex min-h-12 items-center gap-3 border-b border-line"
-              >
+            <legend className="mb-2 font-bold">{t.delivery}</legend>
+            {(["pickup", "courier", "shipping"] as const).map((d) => (
+              <label key={d} className="tag-option">
                 <input
                   type="radio"
                   name="delivery"
-                  className="h-5 w-5 accent-accent"
                   checked={form.delivery === d}
                   onChange={() => change({ delivery: d, city: form.city })}
                 />
@@ -176,8 +177,9 @@ export function CheckoutView() {
             <Field id="city" label={t.city} error={errors.city}>
               <input
                 id="city"
-                className="field"
+                className="field field-box"
                 autoComplete="address-level2"
+                placeholder={t.cityPlaceholder}
                 value={form.city}
                 onChange={(e) => change({ city: e.target.value })}
                 {...aria("city")}
@@ -188,7 +190,8 @@ export function CheckoutView() {
             <textarea
               id="comment"
               rows={3}
-              className="field resize-y"
+              className="field field-box resize-y"
+              placeholder={t.commentPlaceholder}
               value={form.comment}
               onChange={(e) => change({ comment: e.target.value })}
             />
