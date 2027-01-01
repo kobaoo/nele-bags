@@ -30,7 +30,7 @@ import { DimensionLines } from "./DimensionLines";
 import { Draggable } from "./Draggable";
 import { PersonSilhouette } from "./PersonSilhouette";
 import { RefObjectArt } from "./RefObject";
-import { Ruler } from "./Ruler";
+import { Ruler, RULER_STRIP } from "./Ruler";
 import { useSprung } from "./useSprung";
 
 const FLOOR_PAD = 30;
@@ -183,7 +183,7 @@ export function FitStage({
     ? compareLayout(
         s.compare.map((b) => b.dims.width),
         W / k,
-        46 / k,
+        RULER_STRIP / k,
       )
     : null;
 
@@ -192,7 +192,7 @@ export function FitStage({
     ? { x: 0, y: 0 }
     : s.mode === "free"
       ? (s.freePos ?? { x: 0, y: 0 })
-      : bagPosition(bag, s.mode, s.height);
+      : bagPosition(bag, s.mode, s.height, usePhoto ? undefined : s.pose);
   const x = useSprung(target.x, bagDragging);
   const y = useSprung(target.y, bagDragging);
   const w = useSprung(bag?.dims.width ?? 0);
@@ -299,7 +299,7 @@ export function FitStage({
             {!usePhoto && (
               <g
                 role="img"
-                aria-label={`${ru.fit.personLabel} ${s.height} ${ru.common.cm}`}
+                aria-label={`${ru.fit.personLabel} ${s.height} ${ru.common.cm}, ${ru.fit.poses[s.pose].toLowerCase()}`}
               >
                 <Shadow
                   x={layout ? layout.personX * k : originX}
@@ -310,6 +310,7 @@ export function FitStage({
                   x={layout ? layout.personX * k : originX}
                   floorY={floorY}
                   height={height * k}
+                  pose={s.pose}
                   face={s.face}
                   opacity={layout?.personBehind ? 0.16 : 0.85}
                 />
@@ -373,7 +374,11 @@ export function FitStage({
                     box={bagBox}
                     widthCm={bag.dims.width}
                     heightCm={bag.dims.height}
-                    side={bagBox.x + bagBox.width + 34 > W ? "left" : "right"}
+                    side={
+                      target.x < 0 || bagBox.x + bagBox.width + 34 > W
+                        ? "left"
+                        : "right"
+                    }
                   />
                 )}
               </>
@@ -454,7 +459,10 @@ export function FitStage({
           </p>
         )}
       </div>
-      <Logo className="pointer-events-none absolute right-4 top-4 h-7 w-auto opacity-90" />
+      {/* Белая подложка: логотип читается и поверх тёмного фото. */}
+      <div className="pointer-events-none absolute right-3 top-3 bg-white px-3 py-2">
+        <Logo className="h-7 w-auto" />
+      </div>
       {/* Экспорт встраивает только шрифты, которые нашёл в HTML: показываем ему оба. */}
       <span aria-hidden className="pointer-events-none absolute opacity-0">
         <span className="font-caps font-medium">0</span>

@@ -1,5 +1,6 @@
 import type { BagType, Wear } from "@/data/types";
 import { refObjects, type RefObjectId } from "@/data/refObjects";
+import { POSE_DEFAULT, POSE_IDS, type PoseId } from "@/lib/personShape";
 import { BAG_MAX_CM, BAG_MIN_CM, PERSON_MAX, PERSON_MIN } from "@/lib/scale";
 
 export interface CustomSpec {
@@ -14,6 +15,7 @@ export interface FitUrlState {
   bag?: string;
   custom?: CustomSpec;
   height?: number;
+  pose?: PoseId;
   wear?: Wear;
   items?: RefObjectId[];
   compare?: string[];
@@ -44,6 +46,7 @@ export function encodeFitUrl(s: FitUrlState): string {
     if (s.custom.strapDrop) add("strap", s.custom.strapDrop);
   }
   if (s.height) add("h", s.height);
+  if (s.pose && s.pose !== POSE_DEFAULT) add("pose", s.pose);
   if (s.wear) add("wear", s.wear);
   if (s.items?.length) add("items", s.items.join(","));
   if (s.compare?.length) add("compare", s.compare.join(","));
@@ -78,6 +81,8 @@ export function decodeFitUrl(query: string): FitUrlState {
 
   const h = Number(q.get("h") ?? NaN);
   if (inRange(h, PERSON_MIN, PERSON_MAX)) out.height = Math.round(h);
+  const pose = POSE_IDS.find((p) => p === q.get("pose"));
+  if (pose) out.pose = pose;
   const wear = WEARS.find((w) => w === q.get("wear"));
   if (wear) out.wear = wear;
 

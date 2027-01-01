@@ -1,5 +1,8 @@
 import { HaloText } from "./HaloText";
 
+/** Ширина белой полосы под линейкой, px. */
+export const RULER_STRIP = 54;
+
 interface RulerProps {
   x: number;
   floorY: number;
@@ -8,7 +11,7 @@ interface RulerProps {
   maxCm: number;
 }
 
-/** Деления каждые 10 см, подписи каждые 50 см. */
+/** Деления каждые 10 см, подписи каждые 50 см. Белая полоса держит контраст на любом фото. */
 export function Ruler({ x, floorY, k, maxCm }: RulerProps) {
   const marks = Array.from(
     { length: Math.floor(maxCm / 10) + 1 },
@@ -16,6 +19,7 @@ export function Ruler({ x, floorY, k, maxCm }: RulerProps) {
   );
   return (
     <g aria-hidden pointerEvents="none">
+      <rect width={RULER_STRIP} height="100%" fill="#fff" />
       <path
         d={`M${x} ${floorY}V${floorY - maxCm * k}`}
         stroke="var(--accent)"
@@ -36,6 +40,7 @@ export function Ruler({ x, floorY, k, maxCm }: RulerProps) {
                 transform={`translate(${x + 18} ${cm === maxCm ? y + 11 : y + 4})`}
                 anchor="start"
                 size={10}
+                halo="#fff"
               >
                 {cm}
               </HaloText>

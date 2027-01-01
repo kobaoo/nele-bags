@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { products } from "@/data/products";
 import { decodeFitUrl, encodeFitUrl } from "./fitUrl";
+import { personPoses, POSE_IDS } from "./personShape";
 import {
   bagPosition,
   bodyBox,
@@ -29,6 +30,34 @@ describe("stage", () => {
     );
     const pos = bagPosition(bag, "hand", 165);
     expect(pos.y + 20 + 12).toBeCloseTo(165 * 0.48);
+  });
+
+  it("в любой позе ручка висит на руке, а сумка не уходит под пол", () => {
+    for (const pose of POSE_IDS) {
+      const { hand } = personPoses[pose];
+      const bag = customBag(
+        "tote",
+        { width: 30, height: 20, depth: 10, handleDrop: 12 },
+        "",
+      );
+      const pos = bagPosition(bag, "hand", 165, pose);
+      expect(pos.x).toBeCloseTo(165 * hand.x);
+      expect(pos.y + 20 + 12).toBeCloseTo(165 * hand.y);
+      for (const p of products)
+        for (const wear of p.wear)
+          expect(
+            bagPosition(catalogBag(p), wear, 145, pose).y,
+          ).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("поза не меняет высоту сумки на плече и кросс-боди", () => {
+    const bag = customBag("tote", { width: 30, height: 20, depth: 10 }, "");
+    for (const pose of POSE_IDS)
+      for (const wear of ["shoulder", "crossbody"] as const)
+        expect(bagPosition(bag, wear, 165, pose)).toEqual(
+          bagPosition(bag, wear, 165),
+        );
   });
 
   it("корпус в пикселях равен размеру в см × коэффициент", () => {
@@ -109,5 +138,12 @@ describe("fitUrl", () => {
       decodeFitUrl("type=tote&size=900x1x1&h=20&wear=head&items=car"),
     ).toEqual({});
     expect(decodeFitUrl("type=tote&size=20")).toEqual({});
+  });
+
+  it("поза кодируется в ссылке, неизвестная отбрасывается", () => {
+    expect(encodeFitUrl({ height: 165, pose: "walk" })).toBe("h=165&pose=walk");
+    expect(encodeFitUrl({ height: 165, pose: "stand" })).toBe("h=165");
+    expect(decodeFitUrl("pose=walk").pose).toBe("walk");
+    expect(decodeFitUrl("pose=toString").pose).toBeUndefined();
   });
 });

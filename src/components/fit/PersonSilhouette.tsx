@@ -1,8 +1,9 @@
 import {
   HEAD,
   PERSON_VIEW,
-  personDetails,
-  personPaths,
+  personPoses,
+  POSE_DEFAULT,
+  type PoseId,
 } from "@/lib/personShape";
 
 interface PersonSilhouetteProps {
@@ -11,6 +12,7 @@ interface PersonSilhouetteProps {
   floorY: number;
   /** Рост в единицах родительского SVG. */
   height: number;
+  pose?: PoseId;
   face?: string | null;
   color?: string;
   detail?: string;
@@ -21,23 +23,25 @@ export function PersonSilhouette({
   x,
   floorY,
   height,
+  pose = POSE_DEFAULT,
   face,
   color = "var(--ink)",
   detail = "var(--paper)",
   opacity = 0.85,
 }: PersonSilhouetteProps) {
+  const { body, front, details } = personPoses[pose];
   const s = height / PERSON_VIEW.height;
   return (
     <g
       transform={`translate(${x - PERSON_VIEW.axis * s} ${floorY - height}) scale(${s})`}
     >
       <g fill={color} opacity={opacity}>
-        {Object.entries(personPaths).map(([k, d]) => (
-          <path key={k} d={d} />
+        {[...body, ...front].map((d) => (
+          <path key={d} d={d} />
         ))}
       </g>
       <g fill="none" stroke={detail} strokeOpacity={0.45} strokeWidth={2}>
-        {personDetails.map((d) => (
+        {[...details, ...front].map((d) => (
           <path key={d} d={d} />
         ))}
       </g>

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { RefObjectId } from "@/data/refObjects";
+import { POSE_DEFAULT, POSE_IDS, type PoseId } from "@/lib/personShape";
 import { PERSON_DEFAULT, type Point } from "@/lib/scale";
 import type { CmPos, StageBag, WearMode } from "@/lib/stage";
 
@@ -23,6 +24,7 @@ export interface PersonPhoto {
 interface FitState {
   // Настройки, переживают перезагрузку
   height: number;
+  pose: PoseId;
   grid: boolean;
   showDims: boolean;
   hintSeen: boolean;
@@ -49,6 +51,7 @@ export const useFit = create<FitState>()(
   persist(
     (set) => ({
       height: PERSON_DEFAULT,
+      pose: POSE_DEFAULT,
       grid: true,
       showDims: true,
       hintSeen: true, // до чтения localStorage подсказку не мигаем
@@ -97,15 +100,21 @@ export const useFit = create<FitState>()(
       skipHydration: true,
       partialize: (s) => ({
         height: s.height,
+        pose: s.pose,
         grid: s.grid,
         showDims: s.showDims,
         hintSeen: s.hintSeen,
       }),
-      merge: (saved, current) => ({
-        ...current,
-        hintSeen: false,
-        ...(saved as Partial<FitState> | undefined),
-      }),
+      merge: (saved, current) => {
+        const old = saved as Partial<FitState> | undefined;
+        return {
+          ...current,
+          hintSeen: false,
+          ...old,
+          // Позу могли переименовать с прошлого визита.
+          pose: POSE_IDS.find((p) => p === old?.pose) ?? POSE_DEFAULT,
+        };
+      },
     },
   ),
 );

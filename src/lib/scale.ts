@@ -59,12 +59,13 @@ export function bagTopCm(
   bag: BagDims,
   wear: Wear,
   personHeightCm: number,
+  /** Где висит ручка в режиме «В руке»: зависит от позы. */
+  handShare: number = ANCHORS.wrist,
 ): number {
   switch (wear) {
     case "hand":
       return (
-        anchorY("wrist", personHeightCm) -
-        (bag.handleDrop ?? DEFAULT_HANDLE_DROP)
+        handShare * personHeightCm - (bag.handleDrop ?? DEFAULT_HANDLE_DROP)
       );
     case "shoulder":
       return (

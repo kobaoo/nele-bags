@@ -1,6 +1,11 @@
 import type { Bag, BagDims, BagType, BodyFractions, Wear } from "@/data/types";
 import type { Dims } from "@/lib/fits";
-import { PERSON_X } from "@/lib/personShape";
+import {
+  PERSON_X,
+  personPoses,
+  POSE_DEFAULT,
+  type PoseId,
+} from "@/lib/personShape";
 import { ANCHORS, bagTopCm, type Box, clampAboveFloor } from "@/lib/scale";
 
 export type WearMode = Wear | "free";
@@ -91,14 +96,16 @@ export function bagPosition(
   bag: StageBag,
   wear: Wear,
   personHeight: number,
+  pose: PoseId = POSE_DEFAULT,
 ): CmPos {
+  const { hand } = personPoses[pose];
   const top = clampAboveFloor(
-    bagTopCm(bag.dims, wear, personHeight),
+    bagTopCm(bag.dims, wear, personHeight, hand.y),
     bag.dims.height,
   );
   const x =
     wear === "hand"
-      ? PERSON_X.wrist * personHeight
+      ? hand.x * personHeight
       : wear === "shoulder"
         ? PERSON_X.shoulder * personHeight + Math.min(8, bag.dims.width * 0.18)
         : PERSON_X.hip * personHeight;

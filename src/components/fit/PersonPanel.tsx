@@ -5,12 +5,52 @@ import { FileButton } from "@/components/ui/FileButton";
 import { RangeSlider } from "@/components/ui/RangeSlider";
 import { ru } from "@/content/ru";
 import { canvasBlob, ctx2d, loadBitmap, newCanvas } from "@/lib/image";
+import { PERSON_VIEW, POSE_IDS } from "@/lib/personShape";
 import { PERSON_MAX, PERSON_MIN } from "@/lib/scale";
 import { useFit } from "@/store/fit";
 import { FaceUploader } from "./FaceUploader";
+import { PersonSilhouette } from "./PersonSilhouette";
 import { PhotoCalibrator } from "./PhotoCalibrator";
 
 const t = ru.fit;
+
+function PosePicker() {
+  const { pose, set } = useFit();
+  return (
+    <div role="group" aria-label={t.pose}>
+      <p className="mb-2 text-sm">{t.pose}</p>
+      <div className="grid grid-cols-5 gap-1.5">
+        {POSE_IDS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={pose === id}
+            onClick={() => set({ pose: id })}
+            className={`flex flex-col items-center gap-1.5 border-2 px-1 pb-2 pt-2 text-center text-xs leading-tight transition-colors ${
+              pose === id
+                ? "border-accent bg-sky"
+                : "border-transparent bg-paper-2 hover:border-accent"
+            }`}
+          >
+            <svg
+              viewBox={`-10 -10 ${PERSON_VIEW.width + 20} ${PERSON_VIEW.height + 20}`}
+              className="h-24 w-full lg:h-28"
+              aria-hidden
+            >
+              <PersonSilhouette
+                x={PERSON_VIEW.axis}
+                floorY={PERSON_VIEW.height}
+                height={PERSON_VIEW.height}
+                pose={id}
+              />
+            </svg>
+            {t.poses[id]}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function PersonPanel() {
   const { height, photo, set } = useFit();
@@ -53,6 +93,7 @@ export function PersonPanel() {
 
   return (
     <div className="flex flex-col gap-7">
+      {!photo?.calibrated && <PosePicker />}
       <RangeSlider
         label={t.height}
         min={PERSON_MIN}

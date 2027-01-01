@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ru } from "@/content/ru";
 import { getBag } from "@/data/products";
 import { decodeFitUrl, encodeFitUrl } from "@/lib/fitUrl";
+import { POSE_DEFAULT } from "@/lib/personShape";
 import { catalogBag, customBag } from "@/lib/stage";
 import { useFit } from "@/store/fit";
 import { addItem } from "./ItemsPanel";
@@ -17,6 +18,9 @@ export function useFitUrl() {
     const url = decodeFitUrl(window.location.search);
     const s = useFit.getState();
     if (url.height) s.set({ height: url.height });
+    // Рост есть только в ссылке «Поделиться»: там отсутствие позы значит «Стоя».
+    // При переходе из каталога остаётся поза, которую запомнил браузер.
+    if (url.pose || url.height) s.set({ pose: url.pose ?? POSE_DEFAULT });
     const picked = getBag(url.bag);
     if (picked) s.setBag(catalogBag(picked), url.wear ?? picked.wear[0]);
     else if (url.custom) {
@@ -35,7 +39,7 @@ export function useFitUrl() {
     setReady(true);
   }, []);
 
-  const { bag, height, mode, items, compare } = useFit();
+  const { bag, height, pose, mode, items, compare } = useFit();
   useEffect(() => {
     if (!ready) return;
     const query = encodeFitUrl({
@@ -51,6 +55,7 @@ export function useFitUrl() {
             }
           : undefined,
       height,
+      pose,
       wear: bag && mode !== "free" ? mode : undefined,
       items: items.map((i) => i.id),
       compare: compare.filter((b) => b.kind === "catalog").map((b) => b.id),
@@ -60,7 +65,7 @@ export function useFitUrl() {
       250,
     );
     return () => clearTimeout(timer);
-  }, [ready, bag, height, mode, items, compare]);
+  }, [ready, bag, height, pose, mode, items, compare]);
 
   return ready;
 }
